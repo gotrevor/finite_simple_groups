@@ -127,7 +127,7 @@ theorem sp_center_fixes_line [Nonempty l] (g : symplecticGroup l F)
     (hg : g ∈ Subgroup.center (symplecticGroup l F))
     (x : Projectivization F ((l ⊕ l) → F)) : g • x = x := by
   set v := x.rep with hv_def
-  have hv : v ≠ 0 := Projectivization.rep_nonzero x
+  have hv : v ≠ 0 := Projectivization.rep_ne_zero x
   set w := (g : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ v with hw_def
   -- central ⇒ conjugation by `g` fixes the transvection `τ_{v,1}`
   have hc := Subgroup.mem_center_iff.mp hg (spTransvecSp v 1)
@@ -265,7 +265,7 @@ theorem PSp_nontrivial [Nonempty l] :
 leaves `spTransvecGroup` unchanged (reparametrize `c ↦ c·a²`, `spTransvecSp_smul_vec`). -/
 theorem spTransvecGroup_smul {a : F} (ha : a ≠ 0) (v : (l ⊕ l) → F) :
     spTransvecGroup (a • v) = spTransvecGroup v := by
-  apply le_antisymm <;> rw [SetLike.le_def] <;> intro y hy <;>
+  apply le_antisymm <;> rw [IsConcreteLE.le_iff] <;> intro y hy <;>
     rw [mem_spTransvecGroup] at hy ⊢ <;> obtain ⟨c, rfl⟩ := hy
   · exact ⟨c * a * a, (spTransvecSp_smul_vec a c v).symm⟩
   · refine ⟨c * (a * a)⁻¹, ?_⟩
@@ -277,7 +277,7 @@ theorem spTransvecGroup_smul {a : F} (ha : a ≠ 0) (v : (l ⊕ l) → F) :
 theorem spTransvecGroup_rep (v : (l ⊕ l) → F) (hv : v ≠ 0) :
     spTransvecGroup ((Projectivization.mk F v hv).rep) = spTransvecGroup v := by
   have h2 : Projectivization.mk F ((Projectivization.mk F v hv).rep)
-        (Projectivization.rep_nonzero _) = Projectivization.mk F v hv := by
+        (Projectivization.rep_ne_zero _) = Projectivization.mk F v hv := by
     rw [Projectivization.mk_rep]
   rw [Projectivization.mk_eq_mk_iff] at h2
   obtain ⟨a, ha⟩ := h2

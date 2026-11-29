@@ -52,7 +52,7 @@ theorem IsQuasisimple.normal_le_center_or_eq_top {Q : Type*} [Group Q] [hQ : IsQ
       have h := congrArg (Subgroup.comap (QuotientGroup.mk' (center Q))) htop
       rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at h
     have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup inferInstance
+      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
     rw [IsQuasisimple.commutator_eq_top Q] at hcomm
     exact top_le_iff.mp hcomm
 

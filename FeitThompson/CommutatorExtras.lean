@@ -312,7 +312,7 @@ theorem commutator_sup_le_of_normalizers
   have hsupN : Subgroup.normalizer ((⁅H, L⁆ : Subgroup G) : Set G) ⊓
       Subgroup.normalizer ((⁅K, L⁆ : Subgroup G) : Set G) ≤
         Subgroup.normalizer (T : Set G) :=
-    Subgroup.normalizer_inf_normalizer_le_normalizer_sup _ _
+    Subgroup.inf_normalizer_le_normalizer_sup _ _
   have hHN : H ≤ Subgroup.normalizer (T : Set G) :=
     fun x hx => hsupN ⟨hHH hx, hHK hx⟩
   have hKN : K ≤ Subgroup.normalizer (T : Set G) :=

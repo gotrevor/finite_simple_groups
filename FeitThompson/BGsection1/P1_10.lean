@@ -122,7 +122,7 @@ theorem coprime_nil_faithful_cent_stab
       comm_le := hCommNC
       conjStable := hConjStable }
   -- Nilpotent ⟹ solvable.
-  haveI : Group.IsSolvable G := haveI := hNil; IsNilpotent.to_isSolvable
+  haveI : Group.IsSolvable G := haveI := hNil; Group.IsNilpotent.to_isSolvable
   -- coprime |N| |A| from coprime |G| |A| via N ≤ ⊤.
   have hCoprimeN : (Nat.card N).Coprime (Nat.card A) := by
     have hNdvd : Nat.card N ∣ Nat.card G := by

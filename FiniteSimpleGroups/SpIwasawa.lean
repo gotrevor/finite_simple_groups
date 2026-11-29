@@ -489,14 +489,14 @@ theorem offS_single_inl {S : Finset l} {j : l} (hj : j ∉ S) :
     offS S (Pi.single (Sum.inl j) 1 : (l ⊕ l) → F) := by
   intro i hi
   have hij : (Sum.inl i : l ⊕ l) ≠ Sum.inl j := fun h => hj (Sum.inl.inj h ▸ hi)
-  refine ⟨by rw [Pi.single_apply, if_neg hij], by rw [Pi.single_apply, if_neg Sum.inr_ne_inl]⟩
+  refine ⟨by rw [Pi.single_apply, ite_eq_right hij], by rw [Pi.single_apply, ite_eq_right Sum.inr_ne_inl]⟩
 
 omit [Fintype l] in
 theorem offS_single_inr {S : Finset l} {j : l} (hj : j ∉ S) :
     offS S (Pi.single (Sum.inr j) 1 : (l ⊕ l) → F) := by
   intro i hi
   have hij : (Sum.inr i : l ⊕ l) ≠ Sum.inr j := fun h => hj (Sum.inr.inj h ▸ hi)
-  refine ⟨by rw [Pi.single_apply, if_neg Sum.inl_ne_inr], by rw [Pi.single_apply, if_neg hij]⟩
+  refine ⟨by rw [Pi.single_apply, ite_eq_right Sum.inl_ne_inr], by rw [Pi.single_apply, ite_eq_right hij]⟩
 
 /-- **Relative non-degeneracy in `offS S`** (direct coordinate algebra): for `x ∈ offS S`
 non-zero there is `z ∈ offS S` with `ω(x,z) ≠ 0`. -/
@@ -904,7 +904,7 @@ theorem psp_isPretransitive [Nonempty l] :
   letI := pspAction (l := l) (F := F)
   refine ⟨fun x y => ?_⟩
   obtain ⟨g, _, hg⟩ := exists_sp_transvecGen_maps
-    (Projectivization.rep_nonzero x) (Projectivization.rep_nonzero y)
+    (Projectivization.rep_ne_zero x) (Projectivization.rep_ne_zero y)
   refine ⟨QuotientGroup.mk g, ?_⟩
   show pspPermHom (QuotientGroup.mk g) x = y
   rw [pspPermHom_mk]
@@ -981,7 +981,7 @@ theorem psp_smul_eq_mk [Nonempty l] (g : symplecticGroup l F)
     letI := pspAction (l := l) (F := F)
     (QuotientGroup.mk g : symplecticGroup l F ⧸ Subgroup.center (symplecticGroup l F)) • x
       = Projectivization.mk F ((g : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep)
-          (by rw [← smul_vec_def]; exact (smul_ne_zero_iff_ne g).mpr x.rep_nonzero) := by
+          (by rw [← smul_vec_def]; exact (smul_ne_zero_iff_ne g).mpr x.rep_ne_zero) := by
   letI := pspAction (l := l) (F := F)
   rw [psp_mk_smul]
   conv_lhs => rw [← Projectivization.mk_rep x]
@@ -1113,8 +1113,8 @@ theorem psp_stab_maps_perp [Nonempty l]
     intro a hcon; apply hy'x
     rw [← Projectivization.mk_rep y', ← Projectivization.mk_rep x, Projectivization.mk_eq_mk_iff']
     exact ⟨a, hcon.symm⟩
-  obtain ⟨g, c, _, hgx, hgy⟩ := sp_stab_transitive_on_perp_lines x.rep_nonzero hxy hxy'
-    y.rep_nonzero y'.rep_nonzero hunv hu'nv
+  obtain ⟨g, c, _, hgx, hgy⟩ := sp_stab_transitive_on_perp_lines x.rep_ne_zero hxy hxy'
+    y.rep_ne_zero y'.rep_ne_zero hunv hu'nv
   refine ⟨QuotientGroup.mk g, ?_, ?_⟩
   · rw [psp_smul_eq_mk]
     conv_rhs => rw [← Projectivization.mk_rep x]
@@ -1176,7 +1176,7 @@ theorem block_univ_of_nonperp_pair [Nonempty l]
   by_cases hpt : p.rep ⬝ᵥ (Matrix.J l F *ᵥ t.rep) ≠ 0
   · exact block_mem_of_nonperp hB hp hr hpr hpt
   · have hpt0 : p.rep ⬝ᵥ (Matrix.J l F *ᵥ t.rep) = 0 := not_not.mp hpt
-    obtain ⟨z, hz1, hz2⟩ := exists_form_both_ne p.rep_nonzero t.rep_nonzero
+    obtain ⟨z, hz1, hz2⟩ := exists_form_both_ne p.rep_ne_zero t.rep_ne_zero
     have hz0 : z ≠ 0 := by rintro rfl; rw [mulVec_zero, dotProduct_zero] at hz1; exact hz1 rfl
     set Z := Projectivization.mk F z hz0 with hZ
     obtain ⟨a, ha0, haeq⟩ := form_rep_mk_right_smul p hz0
@@ -1216,7 +1216,7 @@ theorem psp_isTrivialBlock_of_isBlock [Nonempty l] :
         rw [← Projectivization.mk_rep y, ← Projectivization.mk_rep x,
           Projectivization.mk_eq_mk_iff']
         exact ⟨a, ha.symm⟩
-      obtain ⟨s, hs1, hs2⟩ := exists_form_perp_nonperp y.rep_nonzero hnp
+      obtain ⟨s, hs1, hs2⟩ := exists_form_perp_nonperp y.rep_ne_zero hnp
       have hs0 : s ≠ 0 := by rintro rfl; rw [mulVec_zero, dotProduct_zero] at hs2; exact hs2 rfl
       set S := Projectivization.mk F s hs0 with hS
       -- S ≠ x (else ω(y,s)=0)
@@ -1320,7 +1320,7 @@ noncomputable def pspIwasawaStructure [Nonempty l] :
       obtain ⟨g_Sp, hg⟩ := QuotientGroup.mk_surjective g
       have hne : (g_Sp : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep ≠ 0 := by
         rw [← smul_vec_def]
-        exact (smul_ne_zero_iff_ne g_Sp).mpr (Projectivization.rep_nonzero x)
+        exact (smul_ne_zero_iff_ne g_Sp).mpr (Projectivization.rep_ne_zero x)
       have hgx : g • x = Projectivization.mk F ((g_Sp : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep) hne := by
         rw [← hg]
         show g_Sp • x = Projectivization.mk F ((g_Sp : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep) hne
@@ -1328,7 +1328,7 @@ noncomputable def pspIwasawaStructure [Nonempty l] :
         rw [Projectivization.smul_mk]; rfl
       have hpar : spTransvecGroup ((g • x).rep)
           = spTransvecGroup ((g_Sp : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep) := by
-        have h2 : Projectivization.mk F ((g • x).rep) (Projectivization.rep_nonzero _)
+        have h2 : Projectivization.mk F ((g • x).rep) (Projectivization.rep_ne_zero _)
             = Projectivization.mk F ((g_Sp : Matrix (l ⊕ l) (l ⊕ l) F) *ᵥ x.rep) hne := by
           rw [Projectivization.mk_rep]; exact hgx
         rw [Projectivization.mk_eq_mk_iff] at h2

@@ -205,7 +205,7 @@ theorem fittingSubgroup_le_iSup_pCore (G : Type*) [Group G] [Finite G] :
   haveI : Fact p.Prime := ⟨hp⟩
   have hnorm := sylow_normal_of_normal_nilpotent hN hnil P
   have hpg : IsPGroup p ((↑P : Subgroup ↥N).map N.subtype) :=
-    P.isPGroup'.of_equiv ((↑P : Subgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective)
+    P.isPGroup.of_equiv ((↑P : Subgroup ↥N).equivMapOfInjective N.subtype N.subtype_injective)
   exact (le_sSup (show ((↑P : Subgroup ↥N).map N.subtype) ∈
     {Q : Subgroup G | Q.Normal ∧ IsPGroup p Q} from ⟨hnorm, hpg⟩)).trans
     (le_iSup_of_le p (le_iSup (fun _ : p.Prime => pCore G p) hp))

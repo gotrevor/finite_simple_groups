@@ -209,10 +209,10 @@ are the kernel of the trace `x ↦ x + x^q` to `F_q`, an `F_q`-line. -/
 def traceZero (α : Type*) [CommRing α] [StarRing α] : AddSubgroup α where
   carrier := {a | a + star a = 0}
   add_mem' {a b} ha hb := by
-    simp only [Set.mem_setOf_eq, star_add] at *; linear_combination ha + hb
+    simp only [Set.mem_ofPred_eq, star_add] at *; linear_combination ha + hb
   zero_mem' := by simp
   neg_mem' {a} ha := by
-    simp only [Set.mem_setOf_eq, star_neg] at *; linear_combination -ha
+    simp only [Set.mem_ofPred_eq, star_neg] at *; linear_combination -ha
 
 @[simp] theorem mem_traceZero {a : α} : a ∈ traceZero α ↔ a + star a = 0 := Iff.rfl
 
@@ -618,10 +618,10 @@ projective `Tline` family). Unitary analogue of `spTransvecGroup_rep`. -/
 theorem uRootSubgroup_rep {v : ι → F} (hv : v ≠ 0) (hiso : star v ⬝ᵥ v = 0)
     (hrep : star (Projectivization.mk F v hv).rep ⬝ᵥ (Projectivization.mk F v hv).rep = 0) :
     uRootSubgroup ((Projectivization.mk F v hv).rep) hrep = uRootSubgroup v hiso := by
-  obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' F _ v (Projectivization.rep_nonzero _) hv).mp
+  obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' F _ v (Projectivization.rep_ne_zero _) hv).mp
     (Projectivization.mk_rep _)
   have hcne : c ≠ 0 := by
-    rintro rfl; rw [zero_smul] at hc; exact (Projectivization.rep_nonzero _) hc.symm
+    rintro rfl; rw [zero_smul] at hc; exact (Projectivization.rep_ne_zero _) hc.symm
   have hcviso : star (c • v) ⬝ᵥ (c • v) = 0 := by rw [hc]; exact hrep
   exact (uRootSubgroup_congr hc.symm hrep hcviso).trans (uRootSubgroup_smul hcne hiso hcviso)
 

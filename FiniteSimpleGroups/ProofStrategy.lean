@@ -91,7 +91,7 @@ private theorem burnside_aux (p q : ℕ) : ∀ (n : ℕ) (G : Type u) [Group G] 
         haveI := hNnorm
         have hNdvd : Nat.card N ∣ Nat.card G := Subgroup.card_subgroup_dvd_card N
         have hQdvd : Nat.card (G ⧸ N) ∣ Nat.card G :=
-          Subgroup.card_dvd_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+          Subgroup.card_dvd_of_surjective (QuotientGroup.mk'_surjective N)
         have hmul : Nat.card G = Nat.card (G ⧸ N) * Nat.card N :=
           Subgroup.card_eq_card_quotient_mul_card_subgroup N
         have hN2 : 2 ≤ Nat.card N := N.one_lt_card_iff_ne_bot.mpr hNbot
@@ -112,7 +112,7 @@ private theorem burnside_aux (p q : ℕ) : ∀ (n : ℕ) (G : Type u) [Group G] 
           ih N (by omega) (fun r hr hrd => hpq r hr (hrd.trans hNdvd))
         haveI : Group.IsSolvable (G ⧸ N) :=
           ih (G ⧸ N) (by omega) (fun r hr hrd => hpq r hr (hrd.trans hQdvd))
-        exact solvable_of_ker_le_range N.subtype (QuotientGroup.mk' N)
+        exact Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N)
           (le_of_eq (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype]))
 
 /-- **Burnside's theorem (1904).** A finite group whose order has at most two distinct prime

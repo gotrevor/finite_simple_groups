@@ -51,7 +51,8 @@ namespace FiniteSimpleGroups
 (`alternatingGroup.isSimpleGroup_five` in
 `Mathlib.GroupTheory.SpecificGroups.Alternating`). This is the smallest
 non-abelian finite simple group (order 60). -/
-example : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+example : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+  alternatingGroup.isSimpleGroup (by rw [Nat.card_fin])
 
 /-- **`A_n` is simple for `n ≥ 5`** (Galois, 1832).
 
@@ -68,6 +69,6 @@ instances: `Finite`, `Nontrivial (alternatingGroup (Fin 5))`, and
 noncomputable instance alternating_five_isFSG : IsFSG (alternatingGroup (Fin 5)) where
   finite := inferInstance
   nontrivial := inferInstance
-  simple := inferInstance
+  simple := alternatingGroup_isSimple 5 le_rfl
 
 end FiniteSimpleGroups

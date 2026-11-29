@@ -134,7 +134,7 @@ theorem layer_normal : (layer G).Normal := by
   have hset : (fun K => MulAut.conj g • K) '' {K : Subgroup G | IsComponent K}
       = {K : Subgroup G | IsComponent K} := by
     ext K
-    simp only [Set.mem_image, Set.mem_setOf_eq]
+    simp only [Set.mem_image, Set.mem_ofPred_eq]
     refine ⟨fun ⟨L, hL, hLK⟩ => hLK ▸ isComponent_smul _ hL, fun hK => ?_⟩
     exact ⟨(MulAut.conj g)⁻¹ • K, (isComponent_smul_iff _).mp (by rwa [smul_inv_smul]),
       smul_inv_smul _ _⟩

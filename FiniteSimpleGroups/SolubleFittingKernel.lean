@@ -56,13 +56,13 @@ theorem exists_nontrivial_abelian_normal_of_solvable (G : Type*) [Group G]
     [Finite G] [Group.IsSolvable G] [Nontrivial G] :
     ∃ A : Subgroup G, A.Normal ∧ A ≠ ⊥ ∧
       ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  obtain ⟨n, hn⟩ : ∃ n, derivedSeries G n ≠ ⊥ ∧ derivedSeries G (n + 1) = ⊥ := by
+  obtain ⟨n, hn⟩ : ∃ n, Subgroup.derivedSeries G n ≠ ⊥ ∧ Subgroup.derivedSeries G (n + 1) = ⊥ := by
     obtain ⟨n, hn⟩ := ‹Group.IsSolvable G›
     contrapose! hn
-    induction' n with n ih <;> simp_all +decide [derivedSeries]
-  refine ⟨derivedSeries G n, ?_, hn.1, ?_⟩ <;>
+    induction' n with n ih <;> simp_all +decide [Subgroup.derivedSeries]
+  refine ⟨Subgroup.derivedSeries G n, ?_, hn.1, ?_⟩ <;>
     simp_all +decide [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  · exact derivedSeries_normal G n
+  · exact Subgroup.derivedSeries_normal G n
   · exact fun a ha b hb => by have := hn.2 ha b hb; simp_all +decide
 
 /-- If `N ≤ Z(G)` is central with `G ⧸ N` nilpotent, then `G` is nilpotent. -/
@@ -174,7 +174,9 @@ theorem fittingSubgroup_eq_top_of_isSolvable_of_le_center (G : Type*) [Group G]
         simp_all +decide [mul_assoc, Subgroup.mem_center_iff]
       refine ⟨1, ?_⟩
       simp +decide [Subgroup.eq_top_iff']
-      simp +decide [Subgroup.mem_center_iff, hN_quotient_abelian]
+      intro x
+      rw [Subgroup.upperCentralSeries_one, Subgroup.mem_center_iff]
+      exact fun g => hN_quotient_abelian g x
   -- `Z(G) ≤ Z(N)` and `N/Z(G)` nilpotent ⟹ `N` nilpotent.
   have hN_nilpotent : Group.IsNilpotent N := by
     convert isNilpotent_of_quotient_by_central_isNilpotent N

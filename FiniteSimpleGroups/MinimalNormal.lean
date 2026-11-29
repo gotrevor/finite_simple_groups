@@ -119,7 +119,7 @@ theorem IsMinimalNormal.exists_nonabelian_sub {M : Subgroup G} [Finite G]
     · exact h
     · haveI : Group.IsNilpotent (M : Type _) :=
         (fittingSubgroup_eq_top_iff_isNilpotent (M : Type _)).mp h
-      exact absurd IsNilpotent.to_isSolvable (Group.IsPerfect.not_isSolvable (M : Type _))
+      exact absurd Group.IsNilpotent.to_isSolvable (Group.IsPerfect.not_isSolvable (M : Type _))
   -- A minimal normal subgroup of `↥M`; it must be non-abelian.
   obtain ⟨K, hK⟩ := exists_isMinimalNormal (G := (M : Type _))
   refine ⟨K, hK, fun hKab => ?_⟩

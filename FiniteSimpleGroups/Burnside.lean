@@ -118,7 +118,7 @@ theorem burnside_simple (G : Type*) [Group G] [Finite G] (p q : ℕ)
       _ ≤ s ^ (Nat.card G).factorization s := Nat.le_self_pow (by omega) s
   -- The centre of `P` is nontrivial; take a nontrivial central element `z`.
   haveI hZP : Nontrivial (Subgroup.center (P : Subgroup G)) :=
-    P.isPGroup'.center_nontrivial
+    P.isPGroup.center_nontrivial
   obtain ⟨c, hc1⟩ := exists_ne (1 : Subgroup.center (P : Subgroup G))
   set z : (P : Subgroup G) := (c : (P : Subgroup G)) with hzdef
   have hz_mem : z ∈ Subgroup.center (P : Subgroup G) := c.2

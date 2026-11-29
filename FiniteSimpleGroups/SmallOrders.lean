@@ -56,7 +56,8 @@ private lemma prime_of_simple_isPGroup {G : Type*} [Group G] [Finite G] [Nontriv
     (Nat.card G).Prime := by
   have h_center : (Subgroup.center G) = ⊤ := by
     have h_center_normal : Subgroup.Normal (Subgroup.center G) := by infer_instance
-    have h_center_cases : Subgroup.center G = ⊥ ∨ Subgroup.center G = ⊤ := by grind +suggestions
+    have h_center_cases : Subgroup.center G = ⊥ ∨ Subgroup.center G = ⊤ :=
+      IsSimpleGroup.eq_bot_or_eq_top_of_normal _
     have h_center_nontrivial : Nontrivial (Subgroup.center G) := by convert IsPGroup.center_nontrivial hp
     cases h_center_nontrivial; aesop
   convert @IsSimpleGroup.prime_card G ?_ ?_
@@ -75,7 +76,7 @@ private lemma false_of_card_sylow_eq_one_of_not_isPGroup
     rw [Nat.card_eq_one_iff_unique] at h_card; exact h_card.1
   obtain ⟨P, _⟩ : ∃ P : Sylow p G, True := by simp
   have hP_bot_or_top : (P : Subgroup G) = ⊥ ∨ (P : Subgroup G) = ⊤ := by
-    apply IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup G); exact?
+    apply IsSimpleGroup.eq_bot_or_eq_top_of_normal (P : Subgroup G)
   cases' hP_bot_or_top with h h
   · have hP_card : Nat.card (P : Subgroup G) = p ^ (Nat.card G).factorization p := by
       convert P.card_eq_multiplicity
@@ -83,7 +84,7 @@ private lemma false_of_card_sylow_eq_one_of_not_isPGroup
     exact absurd hP_card (ne_of_lt (one_lt_pow₀ hp.1.one_lt
       (Nat.ne_of_gt (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp
         (by exact Nat.mem_primeFactors.mpr ⟨hp.1, h_dvd, Nat.card_pos.ne'⟩))))))
-  · exact h_not_pgroup (by convert P.isPGroup'; simp +decide [h, IsPGroup])
+  · exact h_not_pgroup (by convert P.isPGroup; simp +decide [h, IsPGroup])
 
 /-- In a simple group, the conjugation action on the Sylow `p`-subgroups is faithful
 when `n_p > 1`, embedding `G` into `Sym (Sylow p G)`; hence `|G| ∣ n_p !`. -/
@@ -96,7 +97,7 @@ private lemma card_dvd_factorial_of_card_sylow_gt_one
   have h_kernel_bot : φ.ker = ⊥ := by
     have h_ker_normal : φ.ker.Normal := by infer_instance
     have := IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker
-    cases' this h_ker_normal with h h <;> simp_all +decide [Subgroup.eq_top_iff']
+    cases' this with h h <;> simp_all +decide [Subgroup.eq_top_iff']
     have h_fix : ∀ P : Sylow p G, ∀ g : G, g • P = P := by
       intro P g; specialize h g; replace h := Equiv.Perm.ext_iff.mp h P; aesop
     have h_unique : ∀ P Q : Sylow p G, P = Q := by
@@ -156,8 +157,7 @@ private lemma sylow_prime_inf_eq_bot {G : Type*} [Group G] [Finite G]
       · simp +zetaDelta at *;
         exact hPQ_eq_Q;
       · exact Set.toFinite _
-    have hP_eq_Q : P = Q := by
-      grind +suggestions
+    have hP_eq_Q : P = Q := Sylow.ext (hPQ_eq_P.symm.trans hPQ_eq_Q)
     contradiction
 
 /-- The count of non-identity elements lying in some Sylow `p`-subgroup, when those
@@ -167,7 +167,7 @@ private lemma card_nonidentity_in_prime_sylow_union {G : Type*} [Group G] [Finit
     Nat.card {g : G | g ≠ 1 ∧ ∃ Q : Sylow p G, g ∈ (Q : Subgroup G)} =
     Nat.card (Sylow p G) * (p - 1) := by
   rw [ ← Nat.card_congr ];
-  any_goals exact ( Σ Q : Sylow p G, { g : ↥ ( Q : Subgroup G ) // g.1 ≠ 1 } );
+  on_goal 3 => exact ( Σ Q : Sylow p G, { g : ↥ ( Q : Subgroup G ) // g.1 ≠ 1 } );
   · have h_card : ∀ Q : Sylow p G, Nat.card {g : (Q : Subgroup G) // g.1 ≠ 1} = p - 1 := by
       intro Q
       have h_card_Q : Nat.card (Q : Subgroup G) = p := by
@@ -180,7 +180,7 @@ private lemma card_nonidentity_in_prime_sylow_union {G : Type*} [Group G] [Finit
         haveI : Fintype {x : ↥(Q : Subgroup G) | x ≠ 1} := Fintype.ofFinite _
         have e : {g : (Q : Subgroup G) // g.1 ≠ 1} ≃ {x : ↥(Q : Subgroup G) | x ≠ 1} :=
           Equiv.subtypeEquivRight fun g => by
-            simp only [Set.mem_setOf_eq, ne_eq, Subtype.ext_iff, OneMemClass.coe_one]
+            simp only [Set.mem_ofPred_eq, ne_eq, Subtype.ext_iff, OneMemClass.coe_one]
         rw [Nat.card_congr e, Nat.card_eq_fintype_card, Set.card_ne_eq,
           ← Nat.card_eq_fintype_card]
       rw [h_card_nonid, h_card_Q];
@@ -241,7 +241,7 @@ private lemma sylow_2_unique_of_8_sylow_7 {G : Type*} [Group G] [Finite G]
       · exact h.symm ▸ by native_decide;
     have h_card_R : Nat.card R = Nat.card {g : G | g ≠ 1} - Nat.card {g : G | g ≠ 1 ∧ ∃ Q : Sylow 7 G, g ∈ (Q : Subgroup G)} := by
       rw [ tsub_eq_of_eq_add ];
-      simp +decide [ Set.setOf_and, Set.setOf_or ];
+      simp +decide [ Set.ofPred_and, Set.ofPred_or ];
       rw [ ← @Set.ncard_union_eq ];
       · congr 1
         ext x
@@ -263,7 +263,7 @@ private lemma sylow_2_unique_of_8_sylow_7 {G : Type*} [Group G] [Finite G]
       intro Q
       have h_inter : Nat.card (P : Subgroup G) = 8 ∧ Nat.card (Q : Subgroup G) = 7 := by
         haveI := Fact.mk ( by decide : Nat.Prime 2 ) ; haveI := Fact.mk ( by decide : Nat.Prime 7 ) ; have := Sylow.card_eq_multiplicity P; have := Sylow.card_eq_multiplicity Q; simp_all +decide ;
-        native_decide +revert;
+        rw [← Nat.padicValNat_def, ← Nat.padicValNat_def]; native_decide +revert;
       have := card_coprime_inf_eq_bot ( P : Subgroup G ) ( Q : Subgroup G ) ?_ <;> simp_all +decide [ Nat.coprime_mul_iff_left, Nat.coprime_mul_iff_right ];
     simp_all +decide [ SetLike.ext_iff ];
     grind +extAll;
@@ -271,7 +271,7 @@ private lemma sylow_2_unique_of_8_sylow_7 {G : Type*} [Group G] [Finite G]
     intro P
     have hP_card : Nat.card (P : Subgroup G) = 8 := by
       convert P.card_eq_multiplicity using 1 ; norm_num [ h ];
-      native_decide;
+      rw [← Nat.padicValNat_def]; native_decide;
     -- v4.31: the old `convert … ncard_diff_singleton …` chain over-split; do the `ncard`
     -- computation directly: `{g | g ∈ P ∧ g ≠ 1} = ↑P \ {1}`, whose `ncard` is `|P| - 1 = 7`.
     have hpc : (↑(P : Subgroup G) : Set G).ncard = 8 := by
@@ -370,8 +370,8 @@ private lemma no_simple_group_order_30
   have h_disj : Disjoint A B := by
     rw [Set.disjoint_left]
     intro g hgA hgB
-    rw [hA, Set.mem_setOf_eq] at hgA
-    rw [hB, Set.mem_setOf_eq] at hgB
+    rw [hA, Set.mem_ofPred_eq] at hgA
+    rw [hB, Set.mem_ofPred_eq] at hgB
     obtain ⟨hg_ne, P5, hgP5⟩ := hgA
     obtain ⟨-, P3, hgP3⟩ := hgB
     have hbot : (P5 : Subgroup G) ⊓ (P3 : Subgroup G) = ⊥ := by
@@ -632,7 +632,7 @@ theorem not_isSimpleGroup_of_card_prime_pow_ge_two
   intro h_simple
   haveI : Fact p.Prime := ⟨hp⟩
   haveI : Nontrivial (Subgroup.center G) := (IsPGroup.of_card h_card).center_nontrivial
-  rcases h_simple.eq_bot_or_eq_top_of_normal (Subgroup.center G) inferInstance with
+  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ h_simple (Subgroup.center G) inferInstance with
     h_bot | h_top
   · have h_sub : Subsingleton ↥(Subgroup.center G) := by
       rw [h_bot]

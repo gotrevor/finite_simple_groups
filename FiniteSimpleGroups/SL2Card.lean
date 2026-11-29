@@ -59,7 +59,7 @@ theorem card_SL2 (q : ℕ) [Fact (Nat.Prime q)] :
       · grind;
       · intro a₁ ha₁ ha₂ ha₃ a₂ ha₄ ha₅ ha₆ ha₇ ha₈; ext i j; fin_cases i <;> fin_cases j <;> aesop;
       · intro a b hab; use Matrix.of ![![p.1, a], ![p.2, b]]; simp_all +decide [ Matrix.det_fin_two ] ;
-        linear_combination' hab;
+        linear_combination hab;
   convert h_count using 1;
   · rw [ ← Nat.card_eq_finsetCard ] ; aesop;
   · simp +decide [ Finset.sum_ite, Finset.filter_ne', Finset.filter_and, Finset.card_univ, pow_two ];

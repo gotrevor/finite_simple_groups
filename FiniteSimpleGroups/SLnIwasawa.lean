@@ -164,7 +164,7 @@ theorem dirTransMat_smul (a : F) (v φ : n → F) :
 PSL-level family on projective points and for generation. -/
 theorem dirTransvecGroup_smul {a : F} (ha : a ≠ 0) (v : n → F) :
     dirTransvecGroup (a • v) = dirTransvecGroup v := by
-  apply le_antisymm <;> rw [SetLike.le_def] <;> intro y hy <;>
+  apply le_antisymm <;> rw [IsConcreteLE.le_iff] <;> intro y hy <;>
     rw [mem_dirTransvecGroup] at hy ⊢ <;> obtain ⟨φ, h, rfl⟩ := hy
   · have hv : φ ⬝ᵥ v = 0 := by
       rw [dotProduct_smul] at h
@@ -180,7 +180,7 @@ theorem dirTransvecGroup_smul {a : F} (ha : a ≠ 0) (v : n → F) :
 theorem dirTransvecGroup_rep (v : n → F) (hv : v ≠ 0) :
     dirTransvecGroup ((Projectivization.mk F v hv).rep) = dirTransvecGroup v := by
   have h2 : Projectivization.mk F ((Projectivization.mk F v hv).rep)
-        (Projectivization.rep_nonzero _) = Projectivization.mk F v hv := by
+        (Projectivization.rep_ne_zero _) = Projectivization.mk F v hv := by
     rw [Projectivization.mk_rep]
   rw [Projectivization.mk_eq_mk_iff] at h2
   obtain ⟨a, ha⟩ := h2
@@ -306,14 +306,14 @@ noncomputable def pslnIwasawaStructure :
       obtain ⟨g_SL, hg⟩ := QuotientGroup.mk_surjective g
       have hne : g_SL.val *ᵥ x.rep ≠ 0 := by
         rw [← smul_vec_def]
-        exact (smul_ne_zero_iff_ne g_SL).mpr (Projectivization.rep_nonzero x)
+        exact (smul_ne_zero_iff_ne g_SL).mpr (Projectivization.rep_ne_zero x)
       have hgx : g • x = Projectivization.mk F (g_SL.val *ᵥ x.rep) hne := by
         rw [← hg]
         show g_SL • x = Projectivization.mk F (g_SL.val *ᵥ x.rep) hne
         conv_lhs => rw [← Projectivization.mk_rep x]
         rw [Projectivization.smul_mk]; rfl
       have hpar : dirTransvecGroup ((g • x).rep) = dirTransvecGroup (g_SL.val *ᵥ x.rep) := by
-        have h2 : Projectivization.mk F ((g • x).rep) (Projectivization.rep_nonzero _)
+        have h2 : Projectivization.mk F ((g • x).rep) (Projectivization.rep_ne_zero _)
             = Projectivization.mk F (g_SL.val *ᵥ x.rep) hne := by
           rw [Projectivization.mk_rep]; exact hgx
         rw [Projectivization.mk_eq_mk_iff] at h2

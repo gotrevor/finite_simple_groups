@@ -251,7 +251,7 @@ theorem not_isScalar_of_isSimpleGroup_of_nonabelian (ρ : Representation ℂ G V
     rw [h, Subgroup.mem_bot] at hmem
     exact hg hmem
   have htop : scalarSubgroup ρ = ⊤ :=
-    (hsimple.eq_bot_or_eq_top_of_normal _ (scalarSubgroup_normal ρ)).resolve_left hne
+    (@IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hsimple _ (scalarSubgroup_normal ρ)).resolve_left hne
   exact hnonab (comm_of_scalarSubgroup_eq_top ρ htop hfaith)
 
 end ScalarSubgroup
@@ -303,9 +303,7 @@ theorem exists_scalar_isIntegral_of_central {V : Type*} [AddCommGroup V] [Module
   refine ⟨c, hc, ?_⟩
   have h1 : IsIntegral ℤ (ρ.asAlgebraHom z) := hzi.map (ρ.asAlgebraHom.restrictScalars ℤ)
   rw [hc] at h1
-  have hinj : Function.Injective (algebraMap ℂ (Module.End ℂ V)) :=
-    FaithfulSMul.algebraMap_injective ℂ (Module.End ℂ V)
-  exact (isIntegral_algebraMap_iff hinj).mp h1
+  exact isIntegral_algebraMap_iff.mp h1
 
 variable [Fintype G] {V : Type*} [AddCommGroup V] [Module ℂ V]
 
@@ -353,7 +351,7 @@ theorem asAlgebraHom_classSum_comm (ρ : Representation ℂ G V) (g k : G) (v : 
   have key : ρ.asAlgebraHom (classSum g) * ρ k = ρ k * ρ.asAlgebraHom (classSum g) := by
     rw [hk, ← map_mul, ← map_mul, classSum_central]
   have h2 := congr($key v)
-  rw [Module.End.mul_apply, Module.End.mul_apply] at h2
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h2
   exact h2
 
 /-- Trace of `ρ(classSum g)` is `(class size)·χ(g)`, since `χ` is constant on the conjugacy class. -/
@@ -475,7 +473,7 @@ theorem character_leftRegular_eq (g : G) :
       Finsupp.single_apply]
     by_cases hg1 : g = 1
     · subst hg1; simp
-    · rw [if_neg (fun h => hg1 (mul_eq_right.mp h)), if_neg hg1]
+    · rw [ite_eq_right (fun h => hg1 (mul_eq_right.mp h)), ite_eq_right hg1]
   rw [Finset.sum_congr rfl (fun x _ => key x), Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_ite, mul_one, mul_zero]
 
@@ -840,7 +838,7 @@ theorem trace_mulLeft_pi_matrix {n : ℕ} (d : Fin n → ℕ)
       simp +decide [ basis, Matrix.mul_apply, stdBasis ]
       rw [ Finset.sum_eq_single r ] <;> aesop
     simp +decide [ h_entry, Matrix.trace ]
-    erw [ Finset.sum_congr rfl fun x hx => h_entry _ _ _ _ ] ; simp +decide [ Finset.sum_ite, Finset.filter_eq, Finset.filter_ne ]
+    erw [ Finset.sum_congr rfl fun x hx => h_entry _ _ _ _ ] ; simp +decide
     erw [ Finset.sum_product ] ; simp +decide [ Finset.mul_sum _ _ _ ]
   aesop
 
@@ -897,8 +895,7 @@ theorem isSimpleModule_natural_matrix {d : ℕ} (hd : 0 < d) :
       refine' eq_top_iff.mpr fun w hw => _
       convert M.smul_mem ( Matrix.of ( fun j k => if k = i then w j / v i else 0 ) ) hv.1 using 1
       ext j
-      simp +decide [ Matrix.mulVec, dotProduct, Finset.sum_ite, Finset.filter_eq',
-        Finset.filter_ne', hi ])
+      simp +decide [ Matrix.mulVec, dotProduct, hi ])
 
 /-- **A nontrivial homomorphism out of a simple group is injective.**  Its kernel is a proper
 normal subgroup, hence `⊥` by simplicity.  Applied to a nontrivial Wedderburn-factor representation
@@ -907,7 +904,7 @@ normal subgroup, hence `⊥` by simplicity.  Applied to a nontrivial Wedderburn-
 theorem injective_of_isSimpleGroup_of_exists_ne {G H : Type*} [Group G] [IsSimpleGroup G]
     [Monoid H] (φ : G →* H) (hφ : ∃ g, φ g ≠ 1) : Function.Injective φ := by
   rw [← MonoidHom.ker_eq_bot_iff]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker φ.normal_ker with h | h
+  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ _ φ.ker φ.normal_ker with h | h
   · exact h
   · exfalso
     obtain ⟨g, hg⟩ := hφ
@@ -920,7 +917,7 @@ contradicting nonabelianness.  Consequence (for gap 3, `T = 1`): `G^ab = 1`, so 
 representation is the only linear character, hence the unique `dᵢ = 1` Wedderburn factor. -/
 theorem commutator_eq_top_of_isSimpleGroup_of_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
     (hnonab : ¬ ∀ a b : G, a * b = b * a) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) inferInstance with h | h
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
   · exfalso
     apply hnonab
     rw [commutator_eq_bot_iff_center_eq_top] at h
@@ -1122,7 +1119,7 @@ private lemma f_eq_f_pi_single {n : ℕ} {d : Fin n → ℕ}
     (i₀ : Fin n) (hzero : ∀ j, j ≠ i₀ → f (Pi.single j 1) = 0)
     (x : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) :
     f x = f (Pi.single i₀ (x i₀)) := by
-  have : x = ∑ j, Pi.single j (x j) := by ext i; simp +decide
+  have : x = ∑ j, Pi.single j (x j) := by funext i; simp +decide
   conv_lhs => rw [ this, map_sum ]
   rw [ Finset.sum_eq_single i₀ ]
   · exact fun j _ hj => f_pi_single_zero_of_one_zero f ( hzero j hj ) _
@@ -1171,7 +1168,7 @@ private lemma algHom_matrix_dim_one {n : ℕ}
       rw [ ← map_sum ]; congr! 1
       ext i j; simp +decide [ Matrix.sum_apply ]
       split_ifs <;> simp_all +decide [Finset.filter_and]
-      any_goals exact Finset.univ
+      on_goal 3 => exact Finset.univ
       · rw [ Finset.card_filter ] ; aesop
       · rw [ Finset.card_eq_zero.mpr ] <;> aesop
     exact absurd h_sum ( by
@@ -1324,7 +1321,7 @@ theorem trivial_factor_unique {G : Type*} [Group G] [Fintype G] {n : ℕ} (d : F
           (Finset.mul_sum _ _ _).symm
       _ = (Fintype.card G : ℂ)⁻¹ * (Fintype.card G : ℂ) := by
           rw [Finset.sum_congr rfl fun g _ => character_leftRegular_eq g,
-            Finset.sum_ite_eq' Finset.univ (1 : G), if_pos (Finset.mem_univ _)]
+            Finset.sum_ite_eq' Finset.univ (1 : G), ite_eq_left (Finset.mem_univ _)]
       _ = 1 := inv_mul_cancel₀ hN
   -- Each `trace((e w)ₖ)` is a nat-cast `rₖ`, so the summand is `(dₖ * rₖ : ℕ)` cast to `ℂ`.
   choose r hr using fun k => matrix_idempotent_trace_natCast (e w k) (hew_idem k)
@@ -1557,7 +1554,7 @@ theorem burnside_class_size {G : Type*} [Group G] [Finite G] (hsimple : IsSimple
       (fun gg => by rw [hΨR i₀ gg]; exact htriv gg)
   -- Column orthogonality at `g ≠ 1`.
   have hsum0 : ∑ i, (d i : ℂ) * (R i g).trace = 0 := by
-    rw [← hdec g, character_leftRegular_eq, if_neg hg]
+    rw [← hdec g, character_leftRegular_eq, ite_eq_right hg]
   -- For `i ≠ i₀`, the factor is nontrivial (faithful).
   have hnontriv : ∀ i, i ≠ i₀ → ∃ h, R i h ≠ 1 := by
     intro i hi
@@ -1574,11 +1571,11 @@ theorem burnside_class_size {G : Type*} [Group G] [Finite G] (hsimple : IsSimple
     intro i hi
     show (d i : ℂ) * (R i g).trace = (p : ℂ) * (if p ∣ d i then ((d i / p : ℕ) : ℂ) * (R i g).trace else 0)
     by_cases hpd : p ∣ d i
-    · simp only [hpd, if_true]
+    · simp only [hpd, ite_true]
       have hdi : (d i : ℂ) = (p : ℂ) * ((d i / p : ℕ) : ℂ) := by
         rw [← Nat.cast_mul, Nat.mul_div_cancel' hpd]
       rw [hdi]; ring
-    · simp only [hpd, if_false, mul_zero]
+    · simp only [hpd, ite_false, mul_zero]
       rw [wedderburn_factor_char_vanish hsimple hnonab g hg p k hp hidx
         (Nat.pos_of_ne_zero (NeZero.ne (d i))) hpd (R i) (Ψ i) (hΨsurj i) (hΨR i) (hR1 i)
         (hnontriv i hi), mul_zero]
@@ -1586,14 +1583,14 @@ theorem burnside_class_size {G : Type*} [Group G] [Finite G] (hsimple : IsSimple
     intro i hi
     show IsIntegral ℤ (if p ∣ d i then ((d i / p : ℕ) : ℂ) * (R i g).trace else 0)
     by_cases hpd : p ∣ d i
-    · simp only [hpd, if_true]
+    · simp only [hpd, ite_true]
       have hnat : IsIntegral ℤ ((d i / p : ℕ) : ℂ) := by
         -- v4.31: bare `simpa` pushes `Nat.cast` through the division (`↑(d i/p)` → `↑(d i)/↑p`),
         -- mismatching the goal; restrict to `map_natCast` which only collapses the algebraMap.
         simpa only [map_natCast] using
           isIntegral_algebraMap (R := ℤ) (A := ℂ) (x := ((d i / p : ℕ) : ℤ))
       exact hnat.mul (trace_matrixHom_isIntegral (R i) g)
-    · simp only [hpd, if_false]
+    · simp only [hpd, ite_false]
       exact isIntegral_zero
 
 end FiniteSimpleGroups

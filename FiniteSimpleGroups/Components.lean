@@ -93,7 +93,7 @@ theorem layer_eq_bot_of_no_components (h : ∀ K : Subgroup G, ¬ IsComponent K)
     layer G = ⊥ := by
   have hempty : {K : Subgroup G | IsComponent K} = ∅ := by
     ext K
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     exact h K
   rw [layer_eq_sSup, hempty, sSup_empty]
 

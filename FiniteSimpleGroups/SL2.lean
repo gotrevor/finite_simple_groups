@@ -167,9 +167,11 @@ theorem transvections_generate :
     by_cases hc : c = 0
     · subst hc
       obtain ⟨ha, hg⟩ := mk_eq_c_eq a b d hdet _
+      unfold SpecialLinearGroup.mk
       rw [hg]
       exact mul_mem (diagSL_mem_closure a ha) (upper_mem_closure _)
-    · rw [mk_eq_c_ne a b c d hdet hc _]
+    · unfold SpecialLinearGroup.mk
+      rw [mk_eq_c_ne a b c d hdet hc _]
       exact mul_mem (mul_mem (upper_mem_closure _) (lower_mem_closure _)) (upper_mem_closure _)
 
 /-! ### Commutator identities and perfectness -/
@@ -201,7 +203,7 @@ theorem diagSL_inv (a : F) (ha : a ≠ 0) :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [SpecialLinearGroup.coe_mul, diagSL_val, SpecialLinearGroup.coe_one,
       Matrix.mul_fin_two, Fin.sum_univ_two, Matrix.one_fin_two] <;>
-    (try field_simp)
+    field_simp
 
 /-- `⁅diag(a,a⁻¹), upper s⁆ = upper((a²-1)·s)`. -/
 theorem comm_diag_upper (a : F) (ha : a ≠ 0) (s : F) :
@@ -622,7 +624,7 @@ frame to `(P, Q)`. -/
 theorem exists_sl2_maps_pair (q : ℕ) [Fact (Nat.Prime q)] (P Q : P1 q) (hPQ : P ≠ Q) :
     ∃ g : SpecialLinearGroup (Fin 2) (ZMod q), g • E1 q = P ∧ g • E2 q = Q := by
   obtain ⟨g, h1, h2⟩ := exists_sl2_maps_ref q P.rep Q.rep
-    (Projectivization.rep_nonzero P) (Projectivization.rep_nonzero Q)
+    (Projectivization.rep_ne_zero P) (Projectivization.rep_ne_zero Q)
     (by rw [Projectivization.mk_rep, Projectivization.mk_rep]; exact hPQ)
   rw [Projectivization.mk_rep] at h1 h2
   exact ⟨g, h1, h2⟩
@@ -669,8 +671,8 @@ theorem psl_two_pretrans (q : ℕ) [Fact (Nat.Prime q)] :
   refine ⟨g, ?_⟩
   ext i
   fin_cases i
-  · simpa [Function.Embedding.smul_apply] using hg0
-  · simpa [Function.Embedding.smul_apply] using hg1
+  · simpa [smul_apply] using hg0
+  · simpa [smul_apply] using hg1
 
 /-- **`PSL(2,q)`'s action on `ℙ¹` is quasi-preprimitive** — the Iwasawa
 `IsQuasiPreprimitive` obligation. From 2-transitivity: 2-transitive ⇒ primitive
@@ -786,7 +788,7 @@ theorem transMat_smul (a : F) (v : Fin 2 → F) (c : F) :
 
 theorem transvecGroup_smul (a : F) (ha : a ≠ 0) (v : Fin 2 → F) :
     transvecGroup (a • v) = transvecGroup v := by
-  apply le_antisymm <;> rw [SetLike.le_def] <;> intro y hy <;>
+  apply le_antisymm <;> rw [IsConcreteLE.le_iff] <;> intro y hy <;>
     rw [mem_transvecGroup] at hy ⊢ <;> obtain ⟨c, rfl⟩ := hy
   · exact ⟨a ^ 2 * c, by apply Subtype.ext; rw [transSL_val, transSL_val, transMat_smul]⟩
   · refine ⟨(a ^ 2)⁻¹ * c, ?_⟩
@@ -829,7 +831,7 @@ theorem Tline_conj (q : ℕ) [Fact (Nat.Prime q)] (g : PSL 2 q) (x : P1 q) :
     Tline q (g • x) = MulAut.conj g • Tline q x := by
   obtain ⟨g_SL, hg⟩ := QuotientGroup.mk_surjective g
   have hne : g_SL.val.mulVec x.rep ≠ 0 := by
-    rw [← smul_vec_def]; exact (smul_ne_zero_iff_ne g_SL).mpr (Projectivization.rep_nonzero x)
+    rw [← smul_vec_def]; exact (smul_ne_zero_iff_ne g_SL).mpr (Projectivization.rep_ne_zero x)
   have hgx : g • x = Projectivization.mk (ZMod q) (g_SL.val.mulVec x.rep) hne := by
     rw [← hg]
     show g_SL • x = Projectivization.mk (ZMod q) (g_SL.val.mulVec x.rep) hne
@@ -837,7 +839,7 @@ theorem Tline_conj (q : ℕ) [Fact (Nat.Prime q)] (g : PSL 2 q) (x : P1 q) :
     rw [Projectivization.smul_mk]
     rfl
   have hpar : transvecGroup ((g • x).rep) = transvecGroup (g_SL.val.mulVec x.rep) := by
-    have h2 : Projectivization.mk (ZMod q) ((g • x).rep) (Projectivization.rep_nonzero _)
+    have h2 : Projectivization.mk (ZMod q) ((g • x).rep) (Projectivization.rep_ne_zero _)
         = Projectivization.mk (ZMod q) (g_SL.val.mulVec x.rep) hne := by
       rw [Projectivization.mk_rep]; exact hgx
     rw [Projectivization.mk_eq_mk_iff] at h2
@@ -859,7 +861,7 @@ theorem Tline_conj (q : ℕ) [Fact (Nat.Prime q)] (g : PSL 2 q) (x : P1 q) :
 theorem transvecGroup_rep (q : ℕ) [Fact (Nat.Prime q)] (v : Fin 2 → ZMod q) (hv : v ≠ 0) :
     transvecGroup ((Projectivization.mk (ZMod q) v hv).rep) = transvecGroup v := by
   have h2 : Projectivization.mk (ZMod q) ((Projectivization.mk (ZMod q) v hv).rep)
-        (Projectivization.rep_nonzero _) = Projectivization.mk (ZMod q) v hv := by
+        (Projectivization.rep_ne_zero _) = Projectivization.mk (ZMod q) v hv := by
     rw [Projectivization.mk_rep]
   rw [Projectivization.mk_eq_mk_iff] at h2
   obtain ⟨a, ha⟩ := h2
@@ -952,7 +954,7 @@ theorem card_center_SL2 (q : ℕ) [Fact (Nat.Prime q)] (hodd : Odd q) :
     simp only [SetLike.mem_coe, Set.mem_insert_iff, Set.mem_singleton_iff]
     exact center_SL2 (ZMod q) g
   have e : ↥(Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod q))) ≃
-      ↥({1, -1} : Set (SpecialLinearGroup (Fin 2) (ZMod q))) := Equiv.setCongr hset
+      ↥({1, -1} : Set (SpecialLinearGroup (Fin 2) (ZMod q))) := Set.equivOfEq hset
   rw [Nat.card_congr e, Nat.card_coe_set_eq, Set.ncard_pair hne]
 
 /-- **`|PSL(2,q)| · 2 = q(q²−1)`** for odd prime `q` — equivalently

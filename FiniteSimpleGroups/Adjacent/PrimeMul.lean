@@ -87,7 +87,7 @@ theorem not_isSimpleGroup_of_card_eq_prime_mul_prime
   haveI : Subsingleton (Sylow q G) := (Nat.card_eq_one_iff_unique.mp h_count).1
   have h_normal : (P : Subgroup G).Normal := P.normal_of_subsingleton
   -- P is a proper non-trivial normal subgroup, contradicting simplicity.
-  rcases h_simple.eq_bot_or_eq_top_of_normal _ h_normal with h_bot | h_top
+  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ h_simple _ h_normal with h_bot | h_top
   · -- P = ⊥ would force |P| = 1, but |P| = q ≥ 2.
     have : Nat.card (P : Subgroup G) = 1 := by rw [h_bot]; simp
     rw [h_cardP] at this

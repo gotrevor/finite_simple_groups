@@ -218,11 +218,11 @@ omit [DecidableEq n] [Fintype n] in
 /-- Two representatives of distinct projective points are linearly independent. -/
 theorem rep_pair_li (x0 x1 : Projectivization F (n → F)) (hx : x0 ≠ x1) :
     LinearIndependent F ![x0.rep, x1.rep] := by
-  rw [LinearIndependent.pair_iff' (Projectivization.rep_nonzero x0)]
+  rw [LinearIndependent.pair_iff' (Projectivization.rep_ne_zero x0)]
   intro a ha
   apply hx
   have hane : a ≠ 0 := by
-    rintro rfl; rw [zero_smul] at ha; exact (Projectivization.rep_nonzero x1) ha.symm
+    rintro rfl; rw [zero_smul] at ha; exact (Projectivization.rep_ne_zero x1) ha.symm
   rw [← Projectivization.mk_rep x0, ← Projectivization.mk_rep x1, Projectivization.mk_eq_mk_iff']
   exact ⟨a⁻¹, by rw [← ha, smul_smul, inv_mul_cancel₀ hane, one_smul]⟩
 
@@ -387,8 +387,8 @@ theorem psln_two_pretransitive [Nonempty n] (h2 : 2 ≤ Fintype.card n) :
   refine ⟨g, ?_⟩
   ext i
   fin_cases i
-  · simpa [Function.Embedding.smul_apply] using hg0
-  · simpa [Function.Embedding.smul_apply] using hg1
+  · simpa [_root_.smul_apply] using hg0
+  · simpa [_root_.smul_apply] using hg1
 
 /-- **`PSL(n,F)`'s action on `ℙ^{n-1}` is quasi-preprimitive** for `2 ≤ |n|` — the Iwasawa
 `IsQuasiPreprimitive` obligation. From 2-transitivity: 2-transitive ⇒ primitive

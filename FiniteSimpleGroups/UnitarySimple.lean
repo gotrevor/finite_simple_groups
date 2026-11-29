@@ -2135,9 +2135,9 @@ theorem isIso_mk_iff {v : Fin n → UnitaryField p} (hv : v ≠ 0) :
     star (Projectivization.mk (UnitaryField p) v hv).rep ⬝ᵥ
         (Projectivization.mk (UnitaryField p) v hv).rep = 0 ↔ star v ⬝ᵥ v = 0 := by
   obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' (UnitaryField p) _ v
-    (Projectivization.rep_nonzero _) hv).mp (Projectivization.mk_rep _)
+    (Projectivization.rep_ne_zero _) hv).mp (Projectivization.mk_rep _)
   have ha0 : a ≠ 0 := by
-    rintro rfl; rw [zero_smul] at ha; exact (Projectivization.rep_nonzero _) ha.symm
+    rintro rfl; rw [zero_smul] at ha; exact (Projectivization.rep_ne_zero _) ha.symm
   rw [← ha, star_smul_dotProduct_self, mul_eq_zero,
     or_iff_right (mul_ne_zero (star_ne_zero.mpr ha0) ha0)]
 
@@ -2150,7 +2150,7 @@ theorem su_smul_isoPoint_mem (g : Matrix.specialUnitaryGroup (Fin n) (UnitaryFie
     {x : Projectivization (UnitaryField p) (Fin n → UnitaryField p)} (hx : star x.rep ⬝ᵥ x.rep = 0) :
     star (g • x).rep ⬝ᵥ (g • x).rep = 0 := by
   have hrep : g • x = Projectivization.mk (UnitaryField p) (g • x.rep)
-      ((smul_ne_zero_iff_ne g).mpr x.rep_nonzero) := by
+      ((smul_ne_zero_iff_ne g).mpr x.rep_ne_zero) := by
     conv_lhs => rw [← Projectivization.mk_rep x]
     rw [Projectivization.smul_mk]
   rw [hrep, isIso_mk_iff, su_smul_vec_def]
@@ -2181,7 +2181,7 @@ theorem su_center_le_isoKer :
   show g • x = x
   apply Subtype.ext
   rw [isoPoint_smul_coe]
-  obtain ⟨b, hb⟩ := su_central_fixes_isotropic_line g hg (Projectivization.rep_nonzero x.1)
+  obtain ⟨b, hb⟩ := su_central_fixes_isotropic_line g hg (Projectivization.rep_ne_zero x.1)
     x.2 a ha0 ha
   conv_lhs => rw [← Projectivization.mk_rep x.1]
   conv_rhs => rw [← Projectivization.mk_rep x.1]
@@ -2310,7 +2310,7 @@ theorem psu_isPretransitive (hn : 3 ≤ n) :
   letI := psuAction p n
   refine ⟨fun x y => ?_⟩
   obtain ⟨g, c, hc, hg⟩ := exists_su_maps_isotropic p hn x.1.rep y.1.rep
-    (Projectivization.rep_nonzero x.1) (Projectivization.rep_nonzero y.1) x.2 y.2
+    (Projectivization.rep_ne_zero x.1) (Projectivization.rep_ne_zero y.1) x.2 y.2
   refine ⟨QuotientGroup.mk g, ?_⟩
   rw [psu_mk_smul p n g x]
   apply Subtype.ext
@@ -2432,7 +2432,7 @@ theorem block_univ_of_nonperp_pair (hn : 3 ≤ n)
   by_cases hqt : star q.1.rep ⬝ᵥ t.1.rep ≠ 0
   · exact block_mem_of_nonperp p n hT1 hB hq hr hqr hqt
   · obtain ⟨z, hz0, hziso, hqz, htz⟩ := exists_common_nonorth_isotropic p hn q.1.rep t.1.rep
-      (Projectivization.rep_nonzero q.1) (Projectivization.rep_nonzero t.1) q.2 t.2
+      (Projectivization.rep_ne_zero q.1) (Projectivization.rep_ne_zero t.1) q.2 t.2
     set Z : IsoPoint p n :=
       ⟨Projectivization.mk (UnitaryField p) z hz0, (isIso_mk_iff p n hz0).mpr hziso⟩ with hZ
     -- `⟨q, Z⟩ ≠ 0`, so `Z ∈ B`
@@ -2538,7 +2538,7 @@ theorem isoPoint_nonperp_of_ne (hn3 : n = 3) {q r : IsoPoint p n} (hqr : q ≠ r
     star q.1.rep ⬝ᵥ r.1.rep ≠ 0 := by
   intro hperp
   obtain ⟨c, hc⟩ := perp_isotropic_parallel p n hn3
-    (Projectivization.rep_nonzero q.1) (Projectivization.rep_nonzero r.1) q.2 r.2 hperp
+    (Projectivization.rep_ne_zero q.1) (Projectivization.rep_ne_zero r.1) q.2 r.2 hperp
   apply hqr
   apply Subtype.ext
   rw [← Projectivization.mk_rep q.1, ← Projectivization.mk_rep r.1,
@@ -2693,7 +2693,7 @@ noncomputable def psuIwasawaStructure
       obtain ⟨g_SU, hg⟩ := QuotientGroup.mk_surjective g
       have hne : (g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep ≠ 0 := by
         rw [← su_smul_vec_def]
-        exact (smul_ne_zero_iff_ne g_SU).mpr (Projectivization.rep_nonzero x.1)
+        exact (smul_ne_zero_iff_ne g_SU).mpr (Projectivization.rep_ne_zero x.1)
       have hgx1 : (g • x).1 = Projectivization.mk (UnitaryField p)
           ((g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep) hne := by
         rw [← hg, psu_mk_smul p n g_SU x, isoPoint_smul_coe]
@@ -2706,7 +2706,7 @@ noncomputable def psuIwasawaStructure
       have hpar : uRootSubgroup ((g • x).1.rep) (g • x).2
           = uRootSubgroup ((g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep) hiso2 := by
         have hmk : Projectivization.mk (UnitaryField p) ((g • x).1.rep)
-              (Projectivization.rep_nonzero _)
+              (Projectivization.rep_ne_zero _)
             = Projectivization.mk (UnitaryField p)
               ((g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep) hne := by
           rw [Projectivization.mk_rep]; exact hgx1
@@ -2714,7 +2714,7 @@ noncomputable def psuIwasawaStructure
         obtain ⟨c, hc⟩ := hmk
         have hcne : c ≠ 0 := by
           rintro rfl; rw [zero_smul] at hc
-          exact (Projectivization.rep_nonzero (g • x).1) hc.symm
+          exact (Projectivization.rep_ne_zero (g • x).1) hc.symm
         have hcviso : star (c • ((g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep)) ⬝ᵥ
             (c • ((g_SU : Matrix (Fin n) (Fin n) (UnitaryField p)) *ᵥ x.1.rep)) = 0 := by
           rw [hc]; exact (g • x).2
@@ -2848,7 +2848,7 @@ theorem hSep_of_perp_partner (hn : 3 ≤ n)
   intro x y hxy hperp
   obtain ⟨v, hviso, hxv, hyv⟩ := hPP hxy hperp
   exact exists_isotropic_perp_nonperp_of_perp_partner p hn y.2
-    (Projectivization.rep_nonzero y.1) hperp hviso hxv hyv
+    (Projectivization.rep_ne_zero y.1) hperp hviso hxv hyv
 
 /-- **`PSU_n(F_{p²})` is simple** (`n ≥ 3`, `p ≥ 5`), general `n`, reduced to the **minimal** set of
 geometric atoms: the Witt generation `hgen`, the non-perp transitivity `hT1`, the perp transitivity
@@ -2887,7 +2887,7 @@ theorem psu_hPP {x y : IsoPoint p n} (hxy : x ≠ y) (hperp : star x.1.rep ⬝�
     rw [← Projectivization.mk_rep x.1, ← Projectivization.mk_rep y.1,
       Projectivization.mk_eq_mk_iff']
     exact ⟨c, hc.symm⟩
-  exact exists_isotropic_perp_partner p x.2 (Projectivization.rep_nonzero y.1) hperp hnp
+  exact exists_isotropic_perp_partner p x.2 (Projectivization.rep_ne_zero y.1) hperp hnp
 
 /-- **The perp-transitivity atom `hT2` is DISCHARGED** (for the only case block-triviality needs):
 for isotropic points `x, y, y'` with `y, y' ⊥ x` and `⟨y,y'⟩ ≠ 0`, there is `g ∈ PSU` fixing `x` with

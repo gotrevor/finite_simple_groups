@@ -124,7 +124,7 @@ private theorem isSolvable_aux : ∀ (n : ℕ) (G : Type u) [Group G] [Finite G]
     intro G _ _ hle hE hF
     by_cases hZtop : Subgroup.center G = ⊤
     · -- `Z(G) = ⊤`: `G` is abelian, hence solvable.
-      refine isSolvable_of_comm (fun a b => ?_)
+      refine Group.isSolvable_of_comm (fun a b => ?_)
       have ha : a ∈ Subgroup.center G := hZtop ▸ Subgroup.mem_top a
       exact (Subgroup.mem_center_iff.mp ha b).symm
     · by_cases hZbot : Subgroup.center G = ⊥
@@ -155,7 +155,7 @@ private theorem isSolvable_aux : ∀ (n : ℕ) (G : Type u) [Group G] [Finite G]
           ih (G ⧸ Subgroup.center G) (by omega)
             (layer_quotient_center_eq_bot G hE)
             (by rw [fittingSubgroup_quotient_center_eq_bot G hF]; exact bot_le)
-        exact solvable_of_ker_le_range (Subgroup.center G).subtype
+        exact Group.isSolvable_of_ker_le_range (Subgroup.center G).subtype
           (QuotientGroup.mk' (Subgroup.center G))
           (le_of_eq (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype]))
 
